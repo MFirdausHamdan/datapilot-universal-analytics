@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datapilot-universal-analytics"
+version = "0.1.0"
+description = "A universal guided research and data analytics platform."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+authors = [{ name = "DataPilot contributors" }]
+dependencies = [
+    "streamlit>=1.40,<2.0",
+    "pandas>=2.2,<4.0",
+    "sqlalchemy>=2.0,<3.0",
+    "plotly>=5.24,<7.0",
+]
+
+[project.optional-dependencies]
+nosql = [
+    "pymongo>=4.10,<5.0",
+]
+statistics = [
+    "scipy>=1.14,<2.0",
+    "statsmodels>=0.14,<1.0",
+    "scikit-learn>=1.5,<2.0",
+    "polars>=1.0,<2.0",
+]
+quality = [
+    "pandera[pandas]>=0.21,<1.0",
+]
+dev = [
+    "pytest>=8.0,<10.0",
+    "ruff>=0.8,<1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"

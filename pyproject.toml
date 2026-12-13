@@ -45,3 +45,9 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 88
 target-version = "py312"
+
+[tool.poetry]
+packages = [
+    { include = "datapilot", from = "src" }
+]
+

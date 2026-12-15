@@ -7,6 +7,7 @@ from datapilot import __version__
 from datapilot.config import settings
 from datapilot.ingestion.csv_loader import load_csv
 from datapilot.logging_config import configure_logging
+from datapilot.profiling.dataset_profiler import profile_dataset
 
 
 def main() -> None:
@@ -42,7 +43,7 @@ def main() -> None:
     )
 
     st.info(
-        "Phase 2: Universal Data Ingestion — CSV support is now available."
+        "Phase 3: Data Understanding & Exploratory Data Analysis."
     )
 
     # CSV ingestion
@@ -61,17 +62,39 @@ def main() -> None:
 
             st.success("CSV file successfully imported!")
 
+            # Dataset profiling
+            profile = profile_dataset(dataframe)
+
             st.header("2. Dataset overview")
 
-            col1, col2, col3 = st.columns(3)
+            col1, col2, col3, col4, col5 = st.columns(5)
 
-            col1.metric("Total rows", f"{len(dataframe):,}")
-            col2.metric("Total columns", f"{len(dataframe.columns):,}")
-            col3.metric(
-                "Missing values",
-                f"{int(dataframe.isna().sum().sum()):,}",
+            col1.metric(
+                "Total rows",
+                f"{profile['total_rows']:,}",
             )
 
+            col2.metric(
+                "Total columns",
+                f"{profile['total_columns']:,}",
+            )
+
+            col3.metric(
+                "Missing values",
+                f"{profile['missing_values']:,}",
+            )
+
+            col4.metric(
+                "Duplicate rows",
+                f"{profile['duplicate_rows']:,}",
+            )
+
+            col5.metric(
+                "Memory usage",
+                f"{profile['memory_usage_bytes'] / 1024:.2f} KB",
+            )
+
+            # Dataset preview
             st.header("3. Dataset preview")
 
             st.dataframe(
@@ -79,14 +102,39 @@ def main() -> None:
                 use_container_width=True,
             )
 
-            st.header("4. Column information")
+            # Column profiling
+            st.header("4. Column profiling")
 
-            column_info = dataframe.dtypes.astype(str).reset_index()
-            column_info.columns = ["Column", "Data type"]
+            column_profiles = profile["columns"]
 
             st.dataframe(
-                column_info,
+                column_profiles,
                 use_container_width=True,
+            )
+
+            # Research interpretation
+            st.header("5. Initial dataset observations")
+
+            if profile["missing_values"] > 0:
+                st.warning(
+                    f"The dataset contains "
+                    f"{profile['missing_values']:,} missing values."
+                )
+            else:
+                st.success("No missing values detected.")
+
+            if profile["duplicate_rows"] > 0:
+                st.warning(
+                    f"The dataset contains "
+                    f"{profile['duplicate_rows']:,} duplicate rows."
+                )
+            else:
+                st.success("No duplicate rows detected.")
+
+            st.caption(
+                "These are automated profiling results. "
+                "They do not independently establish data accuracy "
+                "or research validity."
             )
 
         except (ValueError, UnicodeError) as error:

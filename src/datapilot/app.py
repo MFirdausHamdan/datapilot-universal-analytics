@@ -8,6 +8,7 @@ from datapilot.config import settings
 from datapilot.ingestion.csv_loader import load_csv
 from datapilot.logging_config import configure_logging
 from datapilot.profiling.dataset_profiler import profile_dataset
+from datapilot.quality.quality_checker import assess_data_quality
 
 
 def main() -> None:
@@ -29,7 +30,7 @@ def main() -> None:
         st.markdown("**Workspace**")
         st.caption("Project management — planned")
         st.caption("Data sources")
-        st.caption("Data quality — planned")
+        st.caption("Data quality assessment — Phase 4")
         st.caption("Analytics — planned")
         st.caption("Reports — planned")
 
@@ -43,7 +44,7 @@ def main() -> None:
     )
 
     st.info(
-        "Phase 3: Data Understanding & Exploratory Data Analysis."
+        "Phase 4: Data Quality Assessment."
     )
 
     # CSV ingestion
@@ -112,29 +113,64 @@ def main() -> None:
                 use_container_width=True,
             )
 
-            # Research interpretation
-            st.header("5. Initial dataset observations")
+            # Data quality assessment
+            quality = assess_data_quality(dataframe)
 
-            if profile["missing_values"] > 0:
+            st.header("5. Data Quality Assessment")
+
+            quality_col1, quality_col2, quality_col3 = st.columns(3)
+
+            quality_col1.metric(
+                "Missing values",
+                f"{quality['missing_values']:,}",
+            )
+
+            quality_col2.metric(
+                "Missing percentage",
+                f"{quality['missing_percentage']:.2f}%",
+            )
+
+            quality_col3.metric(
+                "Duplicate rows",
+                f"{quality['duplicate_rows']:,}",
+            )
+
+            st.subheader("Column-level quality assessment")
+
+            st.dataframe(
+                quality["columns"],
+                use_container_width=True,
+            )
+
+            st.caption(
+                "Repeated values are not automatically errors. "
+                "Their validity depends on the meaning of each column."
+            )
+
+            # Initial observations
+            st.header("6. Initial dataset observations")
+
+            if quality["missing_values"] > 0:
                 st.warning(
                     f"The dataset contains "
-                    f"{profile['missing_values']:,} missing values."
+                    f"{quality['missing_values']:,} missing values "
+                    f"({quality['missing_percentage']:.2f}% of all cells)."
                 )
             else:
                 st.success("No missing values detected.")
 
-            if profile["duplicate_rows"] > 0:
+            if quality["duplicate_rows"] > 0:
                 st.warning(
                     f"The dataset contains "
-                    f"{profile['duplicate_rows']:,} duplicate rows."
+                    f"{quality['duplicate_rows']:,} duplicate rows."
                 )
             else:
                 st.success("No duplicate rows detected.")
 
             st.caption(
-                "These are automated profiling results. "
-                "They do not independently establish data accuracy "
-                "or research validity."
+                "These automated checks identify specific data "
+                "quality indicators. They do not independently "
+                "establish factual accuracy or research validity."
             )
 
         except (ValueError, UnicodeError) as error:

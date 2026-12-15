@@ -4,8 +4,8 @@ Keep secrets out of source control. Future connector credentials should be
 provided through environment variables or a deployment secrets manager.
 """
 
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
